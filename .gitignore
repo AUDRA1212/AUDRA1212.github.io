@@ -1,0 +1,14 @@
+# ── Catatan kerja internal ──────────────────────────────────────────
+# Repo ini publik dan recruiter bisa membacanya. PRODUCT.md memuat
+# penilaian jujur soal batas diri dan batas tiap project — berguna
+# untuk mengerjakan situs, merugikan kalau dibaca calon pemberi kerja.
+PRODUCT.md
+DESIGN.md
+.impeccable/
+.claude/
+
+# ── Berkas nyasar ───────────────────────────────────────────────────
+WhatsApp Image*.jpeg
+node_modules/
+.DS_Store
+Thumbs.db
