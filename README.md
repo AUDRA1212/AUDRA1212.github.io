@@ -1,5 +1,17 @@
 # Portfolio — Vaulens Audra Pulyara
 
+### → **[audra1212.github.io](https://audra1212.github.io/)**
+
+Frontend developer. Next.js, React, dan TypeScript di depan — Laravel dan MySQL
+di belakang. Kelas XII PPLG, SMK Telkom Purwokerto.
+
+📄 [CV](assets/docs/CV-Vaulens-Audra-Pulyara.pdf) ·
+[Portofolio PDF](assets/docs/Portofolio-Vaulens-Audra-Pulyara.pdf) ·
+[LinkedIn](https://www.linkedin.com/in/vaulens-audra-pulyara-a97299346/) ·
+✉️ audravaullens@gmail.com
+
+---
+
 Website portfolio pribadi. Statis murni: HTML + CSS + JavaScript, tanpa build step
 dan tanpa dependency runtime. Cukup buka `index.html` atau taruh di hosting statis
 mana pun.
@@ -19,9 +31,12 @@ assets/fonts/         → Archivo + Chivo Mono (woff2, di-host sendiri)
 assets/img/           → screenshot project & foto
 assets/docs/          → CV, portofolio, sertifikat (PDF)
 tools/set-photo.sh    → pengganti foto profil
-PRODUCT.md            → fakta produk yang harus dijaga
-.impeccable/          → kontrak arah desain & tangkapan layar review
+robots.txt            → izin crawler + penunjuk sitemap
+sitemap.xml           → daftar URL untuk Google Search Console
 ```
+
+`PRODUCT.md`, `DESIGN.md`, dan `.impeccable/` sengaja tidak ikut ke repo publik —
+isinya catatan kerja internal, bukan bacaan pengunjung. Lihat `.gitignore`.
 
 ## Enam lembar
 
