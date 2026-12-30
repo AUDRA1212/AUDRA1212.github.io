@@ -312,6 +312,15 @@
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
+  function goTo(id) {
+    var target = document.querySelector(id);
+    if (!target) return;
+    if (!modal.hidden) close();
+    var top = target.getBoundingClientRect().top + window.scrollY - 54;
+    window.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
+    if (history.replaceState) history.replaceState(null, '', id);
+  }
+
   /* ───────── loncat antar lembar ───────── */
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]');
@@ -319,16 +328,213 @@
 
     var id = a.getAttribute('href');
     if (id === '#' || id.length < 2) return;
-
-    var target = document.querySelector(id);
-    if (!target) return;
+    if (!document.querySelector(id)) return;
 
     e.preventDefault();
-    if (!modal.hidden) close();
-
-    var top = target.getBoundingClientRect().top + window.scrollY - 54;
-    window.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
-    if (history.replaceState) history.replaceState(null, '', id);
+    goTo(id);
   });
+
+  /* ───────── salin ke clipboard ───────── */
+  function copyText(text, btn) {
+    var done = function () {
+      if (!btn) return;
+      var orig = btn.dataset.orig || btn.textContent;
+      btn.dataset.orig = orig;
+      btn.textContent = 'tersalin!';
+      btn.classList.add('ok');
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function () {
+        btn.textContent = orig;
+        btn.classList.remove('ok');
+      }, 1800);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+      done();
+    }
+  }
+
+  var copyEmailBtn = $('#copyEmail');
+  if (copyEmailBtn) {
+    copyEmailBtn.addEventListener('click', function () {
+      copyText(copyEmailBtn.dataset.copy || 'audravaullens@gmail.com', copyEmailBtn);
+    });
+  }
+
+  /* ───────── command palette (Ctrl+K) ───────── */
+  (function commandPalette() {
+    var cmd = $('#cmdModal');
+    var cmdOpen = $('#cmdOpen');
+    var cmdClose = $('#cmdClose');
+    var cmdInput = $('#cmdInput');
+    var cmdList = $('#cmdList');
+    if (!cmd || !cmdInput || !cmdList) return;
+
+    var cmdLastFocus = null;
+    var activeIdx = 0;
+
+    var items = [
+      { label: 'Profil & Data Diri', tag: '01 · PROFIL', run: function () { goTo('#s01'); } },
+      { label: 'Keahlian & Tech Stack', tag: '02 · KEAHLIAN', run: function () { goTo('#s02'); } },
+      { label: 'Qursiku (Proyek Unggulan)', tag: '03 · PROYEK', run: function () { goTo('#s03'); } },
+      { label: 'Project Lainnya', tag: '04 · PROYEK', run: function () { goTo('#s04'); } },
+      { label: 'Riwayat & 8 Sertifikat', tag: '05 · RIWAYAT', run: function () { goTo('#s05'); } },
+      { label: 'Kontak & Dokumen CV', tag: '06 · KONTAK', run: function () { goTo('#s06'); } },
+
+      { label: 'Detail Project: Qursiku', tag: 'DETAIL', run: function () { open('qursiku'); } },
+      { label: 'Detail Project: Profil SMK Telkom Purwokerto', tag: 'DETAIL', run: function () { open('telkom'); } },
+      { label: 'Detail Project: Kedai Djayakarta (Sistem Pager QR)', tag: 'DETAIL', run: function () { open('djayakarta'); } },
+      { label: 'Detail Project: School Task Manager (UKK RPL)', tag: 'DETAIL', run: function () { open('ukk'); } },
+      { label: 'Detail Project: Ubi Mozza', tag: 'DETAIL', run: function () { open('ubimozza'); } },
+      { label: 'Detail Project: TokoKu (E-Commerce PHP)', tag: 'DETAIL', run: function () { open('tokoku'); } },
+      { label: 'Detail Project: PKL Web Demo & DevSecOps', tag: 'DETAIL', run: function () { open('pkl'); } },
+      { label: 'Detail Project: Portal Prediksi Kesehatan & CNN', tag: 'DETAIL', run: function () { open('mlweb'); } },
+      { label: 'Detail Project: Furnex', tag: 'DETAIL', run: function () { open('furnex'); } },
+      { label: 'Detail Project: Cloud Bank', tag: 'DETAIL', run: function () { open('cloudbank'); } },
+      { label: 'Detail Project: Flappy Bird 2D', tag: 'DETAIL', run: function () { open('flappy'); } },
+      { label: 'Detail Project: Aplikasi Kasir', tag: 'DETAIL', run: function () { open('kasir'); } },
+
+      { label: 'Salin Email · audravaullens@gmail.com', tag: 'KONTAK', run: function () { copyText('audravaullens@gmail.com', copyEmailBtn); } },
+      { label: 'Buka CV (PDF)', tag: 'DOKUMEN', href: 'assets/docs/CV-Vaulens-Audra-Pulyara.pdf' },
+      { label: 'Buka Portofolio (PDF)', tag: 'DOKUMEN', href: 'assets/docs/Portofolio-Vaulens-Audra-Pulyara.pdf' },
+      { label: 'Buka GitHub (@AUDRA1212)', tag: 'TAUTAN', href: 'https://github.com/AUDRA1212' },
+      { label: 'Buka LinkedIn · Vaulens Audra Pulyara', tag: 'TAUTAN', href: 'https://www.linkedin.com/in/vaulens-audra-pulyara-a97299346/' },
+
+      { label: 'Sertifikat: Estha Webinar AI (2025)', tag: 'SERTIFIKAT', href: 'assets/docs/Sertifikat-Estha-Webinar-AI-2025.jpg' },
+      { label: 'Sertifikat: Azure AI-900 Prep (2025)', tag: 'SERTIFIKAT', href: 'assets/docs/Sertifikat-Azure-AI-900.pdf' },
+      { label: 'Sertifikat: Telkom DigiUp 2025', tag: 'SERTIFIKAT', href: 'assets/docs/Sertifikat-Telkom-DigiUp-2025.pdf' },
+      { label: 'Sertifikat: STEMATEL Insight (2026)', tag: 'SERTIFIKAT', href: 'assets/docs/Sertifikat-STEMATEL-Insight-2026.pdf' },
+      { label: 'Sertifikat: JHIC 2026 Web Development', tag: 'SERTIFIKAT', href: 'assets/docs/Sertifikat-JHIC-2026.pdf' },
+      { label: 'Sertifikat: AI Ready ASEAN (2026)', tag: 'SERTIFIKAT', href: 'assets/docs/Sertifikat-AI-Ready-ASEAN-2026.pdf' },
+      { label: 'Sertifikat: Gemini Certified Student K12 (2026)', tag: 'SERTIFIKAT', href: 'assets/docs/Sertifikat-Gemini-Certified-Student-2026.jpg' },
+      { label: 'Sertifikat: Action AI Essentials Stage 1 (2026)', tag: 'SERTIFIKAT', href: 'assets/docs/Sertifikat-Action-AI-Essentials-2026.pdf' }
+    ];
+
+    var filtered = items.slice();
+
+    function exec(item) {
+      closeCmd();
+      if (item.run) item.run();
+      else if (item.href) window.open(item.href, '_blank', 'noopener');
+    }
+
+    function render() {
+      var q = cmdInput.value.trim().toLowerCase();
+      filtered = !q ? items.slice() : items.filter(function (it) {
+        return it.label.toLowerCase().indexOf(q) !== -1 || it.tag.toLowerCase().indexOf(q) !== -1;
+      });
+      if (activeIdx >= filtered.length) activeIdx = 0;
+
+      cmdList.innerHTML = '';
+      if (!filtered.length) {
+        var empty = document.createElement('li');
+        empty.className = 'cmd__empty';
+        empty.textContent = 'Tidak ditemukan: "' + cmdInput.value.trim() + '"';
+        cmdList.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(function (it, i) {
+        var li = document.createElement('li');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cmd__item' + (i === activeIdx ? ' on' : '');
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', String(i === activeIdx));
+
+        var b = document.createElement('b');
+        b.textContent = it.label;
+        var sp = document.createElement('span');
+        sp.textContent = it.tag;
+
+        btn.appendChild(b);
+        btn.appendChild(sp);
+        btn.addEventListener('click', function () { exec(it); });
+        btn.addEventListener('mouseenter', function () {
+          activeIdx = i;
+          syncHighlight();
+        });
+        li.appendChild(btn);
+        cmdList.appendChild(li);
+      });
+    }
+
+    function syncHighlight() {
+      var btns = $$('.cmd__item', cmdList);
+      btns.forEach(function (b, i) {
+        var on = i === activeIdx;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', String(on));
+        if (on) b.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    function openCmd() {
+      if (!modal.hidden) close();
+      if (idx.classList.contains('open')) closeMenu();
+      cmdLastFocus = document.activeElement;
+      cmd.hidden = false;
+      document.body.classList.add('lock');
+      cmdInput.value = '';
+      activeIdx = 0;
+      render();
+      requestAnimationFrame(function () { cmdInput.focus(); });
+    }
+
+    function closeCmd() {
+      if (cmd.hidden) return;
+      cmd.hidden = true;
+      document.body.classList.remove('lock');
+      if (cmdLastFocus && cmdLastFocus.focus) cmdLastFocus.focus();
+    }
+
+    if (cmdOpen) cmdOpen.addEventListener('click', openCmd);
+    if (cmdClose) cmdClose.addEventListener('click', closeCmd);
+    $$('[data-cmd-close]', cmd).forEach(function (el) { el.addEventListener('click', closeCmd); });
+
+    cmdInput.addEventListener('input', function () {
+      activeIdx = 0;
+      render();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (cmd.hidden) openCmd();
+        else closeCmd();
+        return;
+      }
+      if (cmd.hidden) return;
+
+      if (e.key === 'Escape') { e.preventDefault(); closeCmd(); return; }
+      if (e.key === 'ArrowDown' && filtered.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % filtered.length;
+        syncHighlight();
+      } else if (e.key === 'ArrowUp' && filtered.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+        syncHighlight();
+      } else if (e.key === 'Enter' && filtered.length) {
+        e.preventDefault();
+        exec(filtered[activeIdx] || filtered[0]);
+      }
+    });
+  })();
 
 })();

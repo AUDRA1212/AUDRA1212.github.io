@@ -31,6 +31,7 @@ assets/fonts/         → Archivo + Chivo Mono (woff2, di-host sendiri)
 assets/img/           → screenshot project & foto
 assets/docs/          → CV, portofolio, sertifikat (PDF)
 tools/set-photo.sh    → pengganti foto profil
+tools/make-og-cover.sh → bikin ulang kartu preview link (1200×630)
 robots.txt            → izin crawler + penunjuk sitemap
 sitemap.xml           → daftar URL untuk Google Search Console
 ```
@@ -64,7 +65,25 @@ bash tools/set-photo.sh "C:/Users/acer/Downloads/foto-saya.jpg"
 ```
 
 Otomatis dipotong 4:5, diperkecil, disimpan sebagai `assets/img/profile.jpg`.
-Tidak ada file lain yang perlu diedit.
+
+Lalu **wajib** bikin ulang kartu preview-nya, karena kartu itu memuat salinan
+fotonya sendiri:
+
+```bash
+bash tools/make-og-cover.sh
+```
+
+**Kartu preview link** (`assets/img/og-cover.jpg`, 1200×630) adalah yang muncul
+saat alamat situs dikirim lewat WhatsApp, LinkedIn, atau Telegram. Ukuran itu
+standar ketiganya. Tanpa kartu khusus, tiap aplikasi memotong foto potret dengan
+aturannya masing-masing dan hasilnya tidak bisa diprediksi.
+
+Skripnya mengubah `assets/fonts/*.woff2` jadi TTF sementara supaya kartunya
+memakai Archivo dan Chivo Mono yang sama persis dengan halamannya. Butuh
+ImageMagick dan `python -m pip install fonttools brotli`.
+
+Setelah push, segarkan cache-nya di `linkedin.com/post-inspector` — kalau tidak,
+LinkedIn masih menampilkan gambar lama sampai berhari-hari.
 
 **Mengubah isi lembar detail** (yang muncul saat tombol "Detail" diklik)
 Edit `js/data.js`:
